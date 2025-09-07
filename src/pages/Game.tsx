@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import GameBoard from '../components/Game/GameBoard'
 import GameTray from '../components/Game/GameTray'
 import GameStats from '../components/Game/GameStats'
@@ -31,17 +31,17 @@ const Game = () => {
 
   const generateBoard = () => {
     const newTiles: Tile[] = []
-    const boardSize = 6 + level
-    const layers = Math.min(2 + level, 4)
+    const boardSize = Math.min(4 + level, 8) // Cap board size
+    const layers = Math.min(2 + Math.floor(level / 2), 4) // Cap layers
     
     // Generate tiles ensuring multiples of 3 for each type
     for (let z = 0; z < layers; z++) {
       for (let y = 0; y < boardSize; y++) {
         for (let x = 0; x < boardSize; x++) {
           // Skip some positions for interesting shapes
-          if (Math.random() > 0.8 && z > 0) continue
+          if (Math.random() > 0.85 && z > 0) continue
           
-          const tileType = CRYPTO_TYPES[Math.floor(Math.random() * CRYPTO_TYPES.length)]
+          const tileType = CRYPTO_TYPES[Math.floor(Math.random() * Math.min(4 + level, CRYPTO_TYPES.length))]
           newTiles.push({
             id: `${x}-${y}-${z}`,
             type: tileType,
@@ -120,7 +120,10 @@ const Game = () => {
         // Remove 3 tiles of this type
         const tilesToRemove = typeCount[type].slice(0, 3)
         updatedTray = updatedTray.filter(t => !tilesToRemove.some(remove => remove.id === t.id))
-        scoreIncrease += 30
+        scoreIncrease += 30 * level // Score multiplier based on level
+        
+        // TODO: Play glass-breaking sound effect here
+        console.log('Glass breaking sound should play here!')
       }
     })
 
@@ -131,7 +134,6 @@ const Game = () => {
     // Check win condition
     if (newTiles.length === 0) {
       setGameStatus('won')
-      setLevel(level + 1)
     }
     // Check lose condition
     else if (updatedTray.length >= 5) {
@@ -147,98 +149,164 @@ const Game = () => {
   }
 
   const nextLevel = () => {
+    setLevel(level + 1)
+    generateBoard()
+  }
+
+  const restartLevel = () => {
+    setMoves(0)
     generateBoard()
   }
 
   return (
-    <div className="min-h-screen p-4">
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-6">
-          <h1 className="text-4xl font-bold text-gradient-primary mb-2">
-            Chain Shards
-          </h1>
-          <p className="text-white/70">
-            Match 3 identical crypto tiles to clear them!
-          </p>
-        </div>
+    <div className="min-h-screen relative">
+      {/* Enhanced background */}
+      <div className="game-background">
+        <div className="floating-orb orb-1"></div>
+        <div className="floating-orb orb-2"></div>
+        <div className="floating-orb orb-3"></div>
+      </div>
 
-        {/* Game Stats */}
-        <GameStats 
-          score={score}
-          level={level}
-          moves={moves}
-          tilesRemaining={tiles.length}
-        />
-
-        {/* Game Board */}
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
-          <div className="flex-1">
-            <GameBoard 
-              tiles={tiles}
-              onTileClick={handleTileClick}
-            />
+      <div className="relative z-10 p-4 pb-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Game header */}
+          <div className="text-center mb-8">
+            <h1 className="text-5xl md:text-6xl font-bold text-gradient-primary mb-4">
+              Chain Shards
+            </h1>
+            <p className="text-xl text-white/80 mb-2">
+              Match 3 identical crypto tiles to clear them!
+            </p>
+            <div className="inline-flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full">
+              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              <span className="text-sm text-white/70">Live Game Session</span>
+            </div>
           </div>
 
-          <div className="w-full lg:w-80 space-y-4">
-            {/* Tray */}
-            <GameTray tiles={tray} />
-            
-            {/* Power-ups */}
-            <PowerUps />
+          {/* Game Stats */}
+          <GameStats 
+            score={score}
+            level={level}
+            moves={moves}
+            tilesRemaining={tiles.length}
+          />
 
-            {/* Game Controls */}
-            <div className="glass p-4 space-y-3">
-              <h3 className="font-semibold text-lg">Game Controls</h3>
-              
-              {gameStatus === 'won' && (
-                <div className="text-center">
-                  <p className="text-green-400 font-semibold mb-3">
-                    Level {level - 1} Complete!
-                  </p>
-                  <button 
-                    onClick={nextLevel}
-                    className="btn-primary w-full"
-                  >
-                    Next Level
-                  </button>
-                </div>
-              )}
-
-              {gameStatus === 'lost' && (
-                <div className="text-center">
-                  <p className="text-red-400 font-semibold mb-3">
-                    Game Over! Tray is full.
-                  </p>
-                  <button 
-                    onClick={resetGame}
-                    className="btn-primary w-full"
-                  >
-                    Try Again
-                  </button>
-                </div>
-              )}
-
-              {gameStatus === 'playing' && (
-                <button 
-                  onClick={resetGame}
-                  className="w-full py-2 px-4 bg-gray-600 hover:bg-gray-700 rounded-lg transition-colors"
-                >
-                  Restart Game
-                </button>
-              )}
+          {/* Main game layout */}
+          <div className="grid lg:grid-cols-3 gap-8 items-start">
+            {/* Game board - takes 2 columns */}
+            <div className="lg:col-span-2">
+              <GameBoard 
+                tiles={tiles}
+                onTileClick={handleTileClick}
+              />
             </div>
 
-            {/* How to Play */}
-            <div className="glass p-4">
-              <h3 className="font-semibold text-lg mb-3">How to Play</h3>
-              <ul className="text-sm text-white/70 space-y-2">
-                <li>• Click tiles to move them to the tray</li>
-                <li>• Match 3 identical tiles to clear them</li>
-                <li>• Only unblocked tiles can be selected</li>
-                <li>• Don't let the tray reach 5 tiles!</li>
-                <li>• Clear all tiles to advance</li>
-              </ul>
+            {/* Side panel - takes 1 column */}
+            <div className="space-y-6">
+              {/* Tray */}
+              <GameTray tiles={tray} />
+              
+              {/* Power-ups */}
+              <PowerUps />
+
+              {/* Game status and controls */}
+              <div className="glass-strong p-6 rounded-2xl">
+                <h3 className="text-xl font-bold text-gradient-primary mb-4">Game Control</h3>
+                
+                {gameStatus === 'won' && (
+                  <div className="game-status won mb-4">
+                    <div className="text-2xl mb-2">🎉</div>
+                    <div className="text-lg font-bold mb-2">Level {level} Complete!</div>
+                    <div className="text-sm mb-4">
+                      Score: +{30 * level} points
+                    </div>
+                    <button 
+                      onClick={nextLevel}
+                      className="btn-primary w-full mb-2"
+                    >
+                      Continue to Level {level + 1}
+                    </button>
+                  </div>
+                )}
+
+                {gameStatus === 'lost' && (
+                  <div className="game-status lost mb-4">
+                    <div className="text-2xl mb-2">💥</div>
+                    <div className="text-lg font-bold mb-2">Game Over!</div>
+                    <div className="text-sm mb-4">
+                      Tray is full - No more moves possible
+                    </div>
+                    <div className="space-y-2">
+                      <button 
+                        onClick={restartLevel}
+                        className="btn-primary w-full"
+                      >
+                        Retry Level {level}
+                      </button>
+                      <button 
+                        onClick={resetGame}
+                        className="btn-secondary w-full"
+                      >
+                        Start Over
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {gameStatus === 'playing' && (
+                  <div className="space-y-3">
+                    <button 
+                      onClick={restartLevel}
+                      className="btn-secondary w-full"
+                    >
+                      🔄 Restart Level
+                    </button>
+                    <button 
+                      onClick={resetGame}
+                      className="btn-secondary w-full"
+                    >
+                      🏠 Start Over
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* How to play */}
+              <div className="glass p-6 rounded-2xl">
+                <h3 className="text-lg font-bold mb-4 text-gradient-primary">
+                  🎯 How to Play
+                </h3>
+                <ul className="space-y-3 text-sm text-white/80">
+                  <li className="flex items-start gap-3">
+                    <span className="text-blue-400">•</span>
+                    <span>Click on <strong>unblocked tiles</strong> to move them to the tray</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="text-green-400">•</span>
+                    <span>Match <strong>3 identical tiles</strong> to clear them and score points</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="text-yellow-400">•</span>
+                    <span>Only tiles without others <strong>stacked above</strong> can be selected</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="text-red-400">•</span>
+                    <span>Don't let the tray reach <strong>5 tiles</strong> without a match!</span>
+                  </li>
+                  <li className="flex items-start gap-3">
+                    <span className="text-purple-400">•</span>
+                    <span>Clear <strong>all tiles</strong> to advance to the next level</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Game info */}
+              <div className="glass p-4 rounded-xl">
+                <div className="text-center text-xs text-white/60">
+                  <div className="mb-2">🔗 Chain Shards v1.0</div>
+                  <div>Built with ❤️ for crypto gamers</div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
