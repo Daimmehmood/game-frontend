@@ -3,6 +3,7 @@ import GameBoard from '../components/Game/GameBoard'
 import GameTray from '../components/Game/GameTray'
 import GameStats from '../components/Game/GameStats'
 import PowerUps from '../components/Game/PowerUps'
+import GameOverModal from '../components/Game/GameOverModal'
 
 export interface Tile {
   id: string
@@ -209,51 +210,10 @@ const Game = () => {
               {/* Power-ups */}
               <PowerUps />
 
-              {/* Game status and controls */}
-              <div className="glass-strong p-6 rounded-2xl">
-                <h3 className="text-xl font-bold text-gradient-primary mb-4">Game Control</h3>
-                
-                {gameStatus === 'won' && (
-                  <div className="game-status won mb-4">
-                    <div className="text-2xl mb-2">🎉</div>
-                    <div className="text-lg font-bold mb-2">Level {level} Complete!</div>
-                    <div className="text-sm mb-4">
-                      Score: +{30 * level} points
-                    </div>
-                    <button 
-                      onClick={nextLevel}
-                      className="btn-primary w-full mb-2"
-                    >
-                      Continue to Level {level + 1}
-                    </button>
-                  </div>
-                )}
-
-                {gameStatus === 'lost' && (
-                  <div className="game-status lost mb-4">
-                    <div className="text-2xl mb-2">💥</div>
-                    <div className="text-lg font-bold mb-2">Game Over!</div>
-                    <div className="text-sm mb-4">
-                      Tray is full - No more moves possible
-                    </div>
-                    <div className="space-y-2">
-                      <button 
-                        onClick={restartLevel}
-                        className="btn-primary w-full"
-                      >
-                        Retry Level {level}
-                      </button>
-                      <button 
-                        onClick={resetGame}
-                        className="btn-secondary w-full"
-                      >
-                        Start Over
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {gameStatus === 'playing' && (
+              {/* Quick controls - only during gameplay */}
+              {gameStatus === 'playing' && (
+                <div className="glass-strong p-6 rounded-2xl">
+                  <h3 className="text-xl font-bold text-gradient-primary mb-4">Quick Actions</h3>
                   <div className="space-y-3">
                     <button 
                       onClick={restartLevel}
@@ -268,8 +228,8 @@ const Game = () => {
                       🏠 Start Over
                     </button>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* How to play */}
               <div className="glass p-6 rounded-2xl">
@@ -311,6 +271,16 @@ const Game = () => {
           </div>
         </div>
       </div>
+
+      {/* Game Over Modal */}
+      <GameOverModal
+        gameStatus={gameStatus}
+        level={level}
+        score={score}
+        onNextLevel={nextLevel}
+        onRestartLevel={restartLevel}
+        onResetGame={resetGame}
+      />
     </div>
   )
 }

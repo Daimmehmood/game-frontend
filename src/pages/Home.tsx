@@ -16,7 +16,7 @@ const Home = () => {
         <div className="flex items-center justify-center min-h-screen px-4">
           <div className="text-center max-w-6xl mx-auto">
             {/* Main title */}
-            <div className="mb-8">
+            <div className="mb-8 mt-10">
               <h1 className="text-6xl md:text-8xl font-bold mb-6 text-gradient-primary">
                 Chain Shards
               </h1>
@@ -178,7 +178,7 @@ const Home = () => {
         </div>
 
         {/* Footer */}
-        <div className="py-12 text-center text-white/60 border-t border-white/10">
+        <div className="py-12 text-center text-white/60 border-t mt-10 border-white/10">
           <div className="max-w-4xl mx-auto px-4">
             <p className="mb-4">
               Chain Shards - Where Gaming Meets DeFi
