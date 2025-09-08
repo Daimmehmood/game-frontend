@@ -7,7 +7,8 @@ const Navbar = () => {
   const isActive = (path: string) => location.pathname === path
 
   return (
-    <nav className="glass border-b border-white/10 px-4 py-4 relative z-50">
+   <nav className="bg-gray-900/60 backdrop-blur-md border-b border-white/10 px-6 py-5 mt-8 mb-4 relative z-50">
+
       <div className="max-w-7xl mx-auto flex items-center justify-between">
         {/* Logo */}
         <Link to="/" className="flex items-center gap-3 group">
@@ -23,7 +24,7 @@ const Navbar = () => {
         </Link>
 
         {/* Navigation links */}
-        <div className="hidden md:flex items-center space-x-2">
+        <div className="flex items-center space-x-4">
           <Link 
             to="/" 
             className={`nav-link ${isActive('/') ? 'bg-white/15 text-white' : ''}`}
@@ -51,9 +52,9 @@ const Navbar = () => {
         </div>
 
         {/* Right side - Wallet & Language */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           {/* Language toggle */}
-          <button className="btn-secondary text-sm px-3 py-2 hidden sm:block">
+          <button className="btn-secondary text-sm px-4 py-2 hidden sm:block">
             🌐 EN
           </button>
 
@@ -66,32 +67,13 @@ const Navbar = () => {
           </div>
 
           {/* Connect wallet button */}
-          <button className="btn-primary group relative overflow-hidden">
+          <button className="btn-primary group relative overflow-hidden px-5 py-2 rounded-xl">
             <span className="relative z-10 flex items-center gap-2">
               <div className="w-2 h-2 bg-orange-400 rounded-full"></div>
               Connect Wallet
             </span>
             <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-red-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
           </button>
-
-          {/* Mobile menu button */}
-          <button className="md:hidden p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
-            <div className="w-6 h-6 flex flex-col justify-center gap-1">
-              <div className="w-full h-0.5 bg-white rounded"></div>
-              <div className="w-full h-0.5 bg-white rounded"></div>
-              <div className="w-full h-0.5 bg-white rounded"></div>
-            </div>
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile navigation menu - you can add state to show/hide this */}
-      <div className="md:hidden mt-4 pt-4 border-t border-white/10">
-        <div className="flex flex-col space-y-2">
-          <Link to="/" className="nav-link block">🏠 Home</Link>
-          <Link to="/game" className="nav-link block">🎮 Play</Link>
-          <Link to="/leaderboard" className="nav-link block">🏆 Leaderboard</Link>
-          <Link to="/dashboard" className="nav-link block">📊 Dashboard</Link>
         </div>
       </div>
     </nav>
